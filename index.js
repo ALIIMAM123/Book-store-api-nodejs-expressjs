@@ -1,7 +1,7 @@
 //  BOOK STORE API
 
 
-
+const fs = require('node:fs')
 const express = require('express');
 const app = express();
 
@@ -16,16 +16,43 @@ const books = [
 ]
 
 
-// Middleware (plugins)
-app.use(express.json())
-// Routes
+// types of  middleware 
+// 1. Global middleware
+// 2. Route level middleware
+// 3. Router middleware    - Router in express
 
+// extra  -logic to match a middleware onlywhen specific route is matched 
+// app.use('/books',(req,res,next) => {
+
+// })
+
+
+function loggerMiddleware (req,res,next){
+    const log = `\n[${Date.now()}] ${req.method} ${req.path}`;
+    fs.appendFileSync(`log.txt`,log,'utf-8');
+    next()
+}
+
+function customMiddleware(req,res,next){
+    console.log('I am a custom middleware ');
+    next()
+}
+// Middleware (plugins)
+
+
+app.use(express.json())
+app.use(loggerMiddleware)
+
+// app.use(customMiddleware)
+
+
+// Routes
 app.get('/books',(req,res) => {
     res.setHeader('x-piy', 'Ali Imam')     //custom header
     res.json(books)
 })
 
-app.get('/books/:id',(req,res) => {
+app.get('/books/:id',customMiddleware,(req,res) => {
     const id = parseInt(req.params.id);
     if(isNaN(id)){
         return res.status(400).json({error:`id must be a number`})
